@@ -15,3 +15,11 @@ test("a shopper sees products and a cart total", async () => {
 test("a shopper can sign in", async () => {
   assert.deepEqual(await client.login("demo", "demo1234"), { ok: true });
 });
+
+const skip = process.env.PAYMENT_URL ? false : "PAYMENT_URL is not set";
+
+test("a shopper sees the payment status after paying", { skip }, async () => {
+  const { state } = await (await fetch(`${process.env.PAYMENT_URL}/status`)).json();
+  const { paymentLabel } = await import("../src/format.js");
+  assert.equal(paymentLabel(state), "Payment received");
+});
