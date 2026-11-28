@@ -2,10 +2,11 @@ package main
 
 import (
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/hex"
 )
 
-const iterations = 1_000
+const iterations = 2_000_000
 
 // hash stretches a salted password.
 func hash(password, salt string) string {
@@ -22,5 +23,5 @@ var users = map[string]string{"demo": hash("demo1234", "pepper")}
 // verify reports whether the password matches the stored hash.
 func verify(user, password string) bool {
 	stored, ok := users[user]
-	return ok && hash(password, "pepper") == stored
+	return ok && subtle.ConstantTimeCompare([]byte(hash(password, "pepper")), []byte(stored)) == 1
 }
